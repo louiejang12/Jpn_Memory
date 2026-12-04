@@ -1,6 +1,6 @@
 'use strict';
 
-const APP_VERSION = 22;   // index.html 의 ?v= 와 sw.js 캐시 이름도 같이 올리기
+const APP_VERSION = 23;   // index.html 의 ?v= 와 sw.js 캐시 이름도 같이 올리기
 const STORE_KEY = 'jpvocab.v1';
 
 /* ============================================================
@@ -1759,7 +1759,7 @@ const KW = {};
 K_NOTES.forEach((note) => note.words.forEach(([jp, read, ko]) => {
   if (!KW[jp]) KW[jp] = { jp, ko, note, chars: [...jp], reading: kanjiReading(jp, read) };
 }));
-const curNotes = () => K_NOTES.filter((n) => n.set === curSet().id);
+const curNotes = () => K_NOTES.filter((n) => curSet().lessons.includes(n.lesson));
 const noteKeys = (note) => note.words.map((w) => w[0]);
 const kWrongKeys = (keys) => keys.filter((k) => state.kanji.wrong[k]);
 const kDone = (k) => { const s = state.kanji.words[k]; return !!(s && s.c && !state.kanji.wrong[k]); };
