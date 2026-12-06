@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#131f24" media="(prefers-color-scheme: dark)">
+<title>문법 6~10과</title>
+<link rel="icon" href="icon.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css?v=25">
+<style>
+  .g-spacer { width: 44px; flex: none; }
+  a.icon-btn { display: inline-flex; align-items: center; justify-content: center; color: var(--text); text-decoration: none; }
+  .g-icon { width: 44px; height: 44px; border: 0; background: none; border-radius: 12px; color: var(--text); display: inline-flex; align-items: center; justify-content: center; }
+  .g-scroll { padding-bottom: calc(var(--safe-b) + 28px); }
+  .g-chips { margin: 0 -16px 8px; padding: 0 16px 6px; }
+  .g-chips .chip { min-width: 52px; font-size: 15px; }
+  .g-modes { display: grid; gap: 10px; margin: 4px 0 8px; }
+
+  .g-lesson { margin-top: 22px; }
+  .g-lhead { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 0 2px; }
+  .g-lhead h2 { font-size: 24px; font-weight: 900; }
+  .g-pages { font-size: 14px; font-weight: 700; color: var(--muted); }
+  .g-ltitle { margin: 2px 2px 12px; font-size: 17px; font-weight: 600; }
+  .g-note { margin: 0 2px 12px; padding: 10px 12px; border-radius: 12px; background: var(--bg-soft); color: var(--red-text); font-size: 15px; font-weight: 700; }
+  .g-rows { border-top: 2px solid var(--line); margin-bottom: 12px; }
+  .g-row { display: flex; align-items: center; gap: 10px; min-height: 58px; padding: 10px 4px; border-bottom: 2px solid var(--line); color: var(--text); text-decoration: none; }
+  .g-row:active { background: var(--bg-soft); }
+  .g-row-name { flex: 1; min-width: 0; font-size: 18px; font-weight: 700; line-height: 1.35; font-family: var(--font-ja); }
+  .g-row-count { flex: none; font-size: 15px; font-weight: 700; color: var(--blue-dark); }
+  .g-row-wrong { flex: none; font-size: 15px; font-weight: 800; color: var(--red-text); }
+  .g-mix { margin-bottom: 6px; }
+  .g-sub { font-size: 16px; font-weight: 900; margin: 22px 2px 8px; }
+
+  /* 항목 설명 */
+  .g-detail { padding-bottom: 28px; }
+  .g-crumb { margin: 0 2px; font-size: 15px; font-weight: 700; color: var(--blue-dark); }
+  .g-title { margin: 4px 2px 6px; font-size: 26px; font-weight: 900; line-height: 1.3; }
+  .g-mean { margin: 0 2px; font-size: 18px; line-height: 1.6; }
+  .g-table-wrap { overflow-x: auto; margin: 0 -4px; }
+  .g-table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+  .g-table th { text-align: left; font-size: 14px; font-weight: 800; padding: 8px 6px; border-bottom: 2px solid var(--text); white-space: nowrap; }
+  .g-table td { padding: 8px 5px; border-bottom: 1px solid var(--line); vertical-align: top; line-height: 1.45; word-break: keep-all; }
+  .g-table td.g-grp { white-space: nowrap; font-weight: 800; }
+  .g-table td.ja { font-family: var(--font-ja); font-size: 15.5px; font-weight: 500; white-space: nowrap; }
+  .g-fnote { font-size: 14px; color: var(--muted); margin: 6px 4px 0; }
+  .g-ex { padding: 10px 2px; border-bottom: 1px solid var(--line); }
+  .g-ex-ja { margin: 0; font-size: 20px; line-height: 1.6; font-weight: 500; }
+  .g-ex-ko { margin: 2px 0 0; font-size: 16px; line-height: 1.5; }
+  .g-p { font-size: 13px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+  .g-cautions { margin: 0; padding-left: 22px; }
+  .g-cautions li { font-size: 16.5px; line-height: 1.65; margin-bottom: 10px; }
+  .g-cautions li::marker { color: var(--red); }
+
+  /* 문제 */
+  .g-qtop { display: flex; align-items: center; gap: 10px; padding: calc(10px + var(--safe-t)) 12px 6px; }
+  .g-count { flex: none; font-size: 15px; font-weight: 800; color: var(--muted); min-width: 52px; text-align: right; }
+  .g-qmain { padding-top: 10px; }
+  .g-qmeta { display: flex; align-items: baseline; gap: 10px; margin-bottom: 10px; }
+  .g-qtype { flex: none; font-size: 15px; font-weight: 900; color: var(--blue-dark); }
+  .g-qfrom { min-width: 0; font-size: 14px; font-weight: 700; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-family: var(--font-ja); }
+  .g-qtask { margin: 0 0 6px; font-size: 17px; font-weight: 800; }
+  .g-qtext { margin: 0 0 6px; font-size: 24px; line-height: 1.55; font-weight: 600; word-break: normal; overflow-wrap: anywhere; }
+  .g-qtext.ko { font-size: 21px; }
+  .g-qtext:not(.ja):not(.ko) { font-size: 20px; }
+  .g-qko { margin: 0 0 4px; font-size: 16px; line-height: 1.5; color: var(--muted); font-weight: 600; }
+  .g-diff { border-top: 2px solid var(--line); margin-bottom: 4px; }
+  .g-diff-line { display: flex; gap: 12px; margin: 0; padding: 10px 2px; border-bottom: 2px solid var(--line); font-size: 21px; line-height: 1.5; }
+  .g-diff-line span { font-weight: 500; }
+  .g-diff-line b { flex: none; font-size: 16px; color: var(--blue-dark); padding-top: 3px; }
+  .g-opts { display: grid; gap: 10px; margin-top: 16px; }
+  .g-opt { text-align: left; padding: 13px 14px; min-height: 54px; border: 2px solid var(--line); border-bottom-width: 4px; border-radius: 14px; background: var(--card); font-size: 17px; line-height: 1.45; font-weight: 600; }
+  .g-opt.ja { font-size: 20px; }
+  .g-opt.sel { border-color: var(--blue); background: var(--blue-bg); color: var(--blue-dark); }
+  .g-opt.right { border-color: var(--green); background: var(--green-bg); color: var(--green-text); }
+  .g-opt.wrong { border-color: var(--red); background: var(--red-bg); color: var(--red-text); }
+  .g-opt:disabled { cursor: default; }
+  .g-opt:disabled:not(.right):not(.wrong) { opacity: .6; }
+  .g-input { margin-top: 16px; font-size: 22px; }
+  .g-fb { margin-top: 16px; }
+  .g-fb:empty { display: none; }
+  .g-fb { padding: 14px 14px 12px; border-radius: 14px; }
+  .g-fb.ok { background: var(--green-bg); }
+  .g-fb.bad { background: var(--red-bg); }
+  .g-fb-head { margin: 0 0 6px; font-size: 20px; font-weight: 900; }
+  .g-fb.ok .g-fb-head { color: var(--green-text); }
+  .g-fb.bad .g-fb-head { color: var(--red-text); }
+  .g-fb-ans { margin: 0 0 6px; font-size: 20px; line-height: 1.5; font-weight: 700; }
+  .g-fb-ans b { font-size: 15px; }
+  .g-fb-exp { margin: 0; font-size: 16px; line-height: 1.6; }
+  .g-foot.ok, .g-foot.bad { background: var(--bg); border-top-color: var(--line); }
+
+  /* 결과 */
+  .g-rtitle { margin: 6px 2px 0; font-size: 17px; font-weight: 800; font-family: var(--font-ja); }
+  .g-score { margin: 4px 2px 8px; font-size: 22px; font-weight: 800; }
+  .g-score b { font-size: 52px; font-weight: 900; color: var(--green-text); }
+  .g-allright { font-size: 18px; font-weight: 700; }
+  .g-wrong { padding: 12px 2px; border-bottom: 2px solid var(--line); }
+  .g-wrong p { margin: 0 0 4px; line-height: 1.55; }
+  .g-wq { font-size: 18px; font-weight: 700; }
+  .g-wmine { font-size: 17px; color: var(--red-text); }
+  .g-wans { font-size: 17px; color: var(--green-text); }
+  .g-wmine b, .g-wans b { font-size: 14px; }
+  .g-wmine .ja, .g-wans .ja, .g-fb-ans .ja, .g-opt.ja, .g-qtext.ja { font-weight: 600; }
+  .g-wexp { font-size: 15.5px; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="grammar_data.js?v=25"></script>
+<script src="grammar.js?v=25"></script>
+</body>
+</html>

@@ -141,6 +141,13 @@ h1, h2, h3 { margin: 0; }
 }
 .tabbar button .ic { width: 26px; height: 26px; }
 .tabbar button.active { color: var(--blue); }
+.tabbar a {
+  flex: 1; height: var(--tab-h);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700; color: var(--muted); text-decoration: none;
+  gap: 2px;
+}
+.tabbar a .ic { width: 26px; height: 26px; }
 
 /* ---------- 버튼 ---------- */
 .btn {

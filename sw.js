@@ -1,6 +1,6 @@
 // 네트워크 우선, 오프라인이면 캐시 사용
-const CACHE = 'jpvocab-v24';
-const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png'];
+const CACHE = 'jpvocab-v25';
+const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './grammar.html', './grammar.js', './grammar_data.js'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
