@@ -3,7 +3,6 @@
 
 python tools/check_grammar.py
 """
-import itertools
 import json
 import os
 import re
@@ -27,11 +26,15 @@ REQUIRED = [
     ('l10-4', 'ください'), ('l10-5', 'てもらえませんか'),
 ]
 MC = {'fill', 'pick', 'diff'}
-INPUT = {'conj', 'write'}
+ORDER = {'order'}
+INPUT = {'conj', 'write'}   # 입력형은 v26부터 금지 (대표님: 직접 입력은 어렵다)
+# 배열(order) 문제가 어색해 4지선다만 두는 항목. 여기 적은 항목만 배열 0개를 허용한다.
+ORDER_EXEMPT = []
 BANNED_QUOTES = re.compile('[「」『』]')
 STRIP = re.compile(r'[\s　。、，,．.！!？?「」『』]')
 
 errors = []
+warns = []
 
 
 def err(msg):
@@ -46,27 +49,6 @@ def load():
 
 def norm(s):
     return STRIP.sub('', s).strip()
-
-
-def expand(tpl):
-    """'[A|B]C' -> ['AC','BC'] (JS expandAns 와 같은 규칙)"""
-    if tpl.count('[') != tpl.count(']'):
-        raise ValueError('괄호 짝이 맞지 않음')
-    parts = re.split(r'(\[[^\[\]]*\])', tpl)
-    choices = []
-    for p in parts:
-        if p.startswith('[') and p.endswith(']'):
-            choices.append(p[1:-1].split('|'))
-        else:
-            if '[' in p or ']' in p or '|' in p:
-                raise ValueError('괄호 안이 아닌 곳의 [ ] | 기호')
-            choices.append([p])
-    n = 1
-    for c in choices:
-        n *= len(c)
-    if n > 2000:
-        raise ValueError('경우의 수 %d 너무 많음' % n)
-    return [''.join(x) for x in itertools.product(*choices)]
 
 
 def walk_strings(obj, path=''):
@@ -89,7 +71,10 @@ def check_q(q, where, ids, pos4, pos_all):
         err('%s: 문제 id 중복' % qid)
     ids.add(qid)
     t = q.get('t')
-    if t not in MC | INPUT:
+    if t in INPUT:
+        err('%s: 입력형 금지 %r' % (qid, t))
+        return
+    if t not in MC | ORDER:
         err('%s: 알 수 없는 종류 %r' % (qid, t))
     if not q.get('q'):
         err('%s: 문제 글 없음' % qid)
@@ -111,26 +96,27 @@ def check_q(q, where, ids, pos4, pos_all):
             pos_all.append((len(opts), i))
             if len(opts) == 4:
                 pos4.append(i)
-    if t in INPUT:
-        ans = q.get('ans')
-        if not isinstance(ans, list) or not ans or not all(isinstance(a, str) and a.strip() for a in ans):
-            err('%s: 입력형 정답 배열이 비었음' % qid)
-            return
-        exps = []
-        for a in ans:
-            try:
-                exps += expand(a)
-            except ValueError as e:
-                err('%s: 정답 틀 오류 %s (%s)' % (qid, a, e))
-        if any(not norm(x) for x in exps):
-            err('%s: 빈 정답이 펼쳐짐' % qid)
-        # 문제 글에 정답이 그대로 드러나는지
-        qn = norm(q.get('q', ''))
-        for x in exps:
-            xn = norm(x)
-            if len(xn) >= 2 and xn in qn:
-                err('%s: 문제 글에 정답 %s 노출' % (qid, x))
-                break
+    if t in ORDER:
+        chunks = q.get('chunks') or []
+        extra = q.get('extra') or []
+        if len(chunks) < 3:
+            err('%s: 배열 조각 3개 미만' % qid)
+        if len(chunks) > 7:
+            err('%s: 배열 조각 7개 초과' % qid)
+        if not all(isinstance(c, str) and c.strip() for c in chunks + extra):
+            err('%s: 빈 조각' % qid)
+        if len(extra) > 1:
+            err('%s: 오답 조각 2개 이상' % qid)
+        if len(set(chunks)) != len(chunks):
+            warns.append('%s: 같은 조각이 두 번 %r' % (qid, chunks))
+        for x in extra:
+            if x in chunks:
+                err('%s: 오답 조각 %r 이 정답 조각에 있음' % (qid, x))
+        joined = norm(''.join(chunks))
+        if joined and joined in norm(q.get('q', '')):
+            err('%s: 문제 글에 정답 문장 노출' % qid)
+        if q.get('opts') or q.get('ans'):
+            err('%s: 배열형에 opts/ans 가 남음' % qid)
 
 
 def main():
@@ -144,6 +130,7 @@ def main():
     per = {}
     for l in lessons:
         nq = 0
+        tc = {}
         for it in l.get('items', []):
             items.append(it)
             if len(it.get('cautions', [])) < 2:
@@ -164,22 +151,28 @@ def main():
             qs = it.get('qs', [])
             if len(qs) < 5:
                 err('%s: 문제 %d개(5개 미만)' % (it['id'], len(qs)))
-            types = {q.get('t') for q in qs}
-            if not (types & MC and types & INPUT):
-                err('%s: 선택형과 입력형이 섞이지 않음' % it['id'])
+            n_mc = sum(1 for q in qs if q.get('t') in MC)
+            n_or = sum(1 for q in qs if q.get('t') in ORDER)
+            if n_mc < 3:
+                err('%s: 선택형 %d개(3개 미만)' % (it['id'], n_mc))
+            if n_or < 1 and it['id'] not in ORDER_EXEMPT:
+                err('%s: 배열형 없음(ORDER_EXEMPT 에도 없음)' % it['id'])
+            ex = it.get('explain') or []
+            if len(ex) < 4:
+                err('%s: 설명(explain) %d문장(4문장 미만)' % (it['id'], len(ex)))
+            if len(ex) > 8:
+                err('%s: 설명(explain) %d문장(8문장 초과)' % (it['id'], len(ex)))
+            if not all(isinstance(x, str) and x.strip() for x in ex):
+                err('%s: 빈 설명 문장' % it['id'])
+            for q in qs:
+                tc[q.get('t')] = tc.get(q.get('t'), 0) + 1
             for q in qs:
                 check_q(q, it['id'], ids, pos4, pos_all)
             nq += len(qs)
-        ne = 0
-        for e in l.get('expr', []) or []:
-            if e['id'] in ids:
-                err('%s: 표현 id 중복' % e['id'])
-            if not (e.get('ex') or {}).get('ja'):
-                err('%s: 표현 예문 없음' % e['id'])
-            for q in e.get('qs', []) or []:
-                check_q(q, e['id'], ids, pos4, pos_all)
-                ne += 1
-        per[l.get('no')] = (len(l.get('items', [])), nq, len(l.get('expr', []) or []), ne)
+        ne = len(l.get('expr') or [])
+        if ne:
+            err('%d과: 표현노트(expr) %d묶음 남음 (v26부터 삭제)' % (l.get('no'), ne))
+        per[l.get('no')] = (len(l.get('items', [])), nq, dict(tc))
 
     # 필수 항목 1:1
     got = [(it['id'], it.get('name', '')) for it in items]
@@ -210,8 +203,11 @@ def main():
             err('낫표 사용: %s = %s' % (path, s[:40]))
 
     print('항목 %d개, 문제 id %d개' % (len(items), len(ids)))
-    for no, (ni, nq, ne, neq) in per.items():
-        print('  %d과: 문법 %d항목 %d문제 / 표현 %d묶음 %d문제' % (no, ni, nq, ne, neq))
+    for no, (ni, nq, tc) in per.items():
+        print('  %d과: %d항목 %d문제 %s' % (no, ni, nq, ' '.join('%s %d' % kv for kv in sorted(tc.items()))))
+    print('  ORDER_EXEMPT(배열 없이 4지선다만):', ORDER_EXEMPT or '없음')
+    for wmsg in warns:
+        print('  경고:', wmsg)
     print('  4지선다 정답 위치(0~3):', dict(sorted(c4.items())), ' 2지선다:', dict(sorted(c2.items())))
     if errors:
         print('\n실패 %d건' % len(errors))

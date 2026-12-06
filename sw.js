@@ -1,5 +1,5 @@
 // 네트워크 우선, 오프라인이면 캐시 사용
-const CACHE = 'jpvocab-v25';
+const CACHE = 'jpvocab-v26';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './grammar.html', './grammar.js', './grammar_data.js'];
 
 self.addEventListener('install', (e) => {

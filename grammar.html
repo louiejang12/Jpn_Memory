@@ -8,7 +8,7 @@
 <title>문법 6~10과</title>
 <link rel="icon" href="icon.svg">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=25">
+<link rel="stylesheet" href="style.css?v=26">
 <style>
   .g-spacer { width: 44px; flex: none; }
   a.icon-btn { display: inline-flex; align-items: center; justify-content: center; color: var(--text); text-decoration: none; }
@@ -52,6 +52,7 @@
   .g-cautions { margin: 0; padding-left: 22px; }
   .g-cautions li { font-size: 16.5px; line-height: 1.65; margin-bottom: 10px; }
   .g-cautions li::marker { color: var(--red); }
+  .g-explain p { margin: 0 2px 8px; font-size: 17px; line-height: 1.7; word-break: keep-all; overflow-wrap: anywhere; }
 
   /* 문제 */
   .g-qtop { display: flex; align-items: center; gap: 10px; padding: calc(10px + var(--safe-t)) 12px 6px; }
@@ -77,7 +78,6 @@
   .g-opt.wrong { border-color: var(--red); background: var(--red-bg); color: var(--red-text); }
   .g-opt:disabled { cursor: default; }
   .g-opt:disabled:not(.right):not(.wrong) { opacity: .6; }
-  .g-input { margin-top: 16px; font-size: 22px; }
   .g-fb { margin-top: 16px; }
   .g-fb:empty { display: none; }
   .g-fb { padding: 14px 14px 12px; border-radius: 14px; }
@@ -90,6 +90,21 @@
   .g-fb-ans b { font-size: 15px; }
   .g-fb-exp { margin: 0; font-size: 16px; line-height: 1.6; }
   .g-foot.ok, .g-foot.bad { background: var(--bg); border-top-color: var(--line); }
+  .g-xbtn { flex: none; width: auto; min-height: 40px; padding: 4px 14px; font-size: 15px; border-bottom-width: 3px; }
+
+  /* 배열 문제 */
+  .g-line { margin-top: 18px; }
+  .g-bank { justify-content: flex-start; }
+  .tile.g-chunk { height: auto; min-height: 46px; min-width: 0; max-width: 100%; padding: 8px 12px; font-size: 20px; line-height: 1.35; white-space: normal; text-align: left; }
+  .g-line.right .tile.g-chunk { border-color: var(--green); color: var(--green-text); }
+  .g-line.wrong .tile.g-chunk { border-color: var(--red); color: var(--red-text); }
+  .tile.g-chunk:disabled { cursor: default; }
+
+  /* 설명 시트 */
+  .g-sheet .sheet-head { gap: 10px; position: sticky; top: -8px; background: var(--bg); z-index: 1; }
+  .g-sheet-title { flex: 1; min-width: 0; font-size: 20px; line-height: 1.35; }
+  .g-sheet-close { flex: none; width: auto; min-height: 40px; padding: 4px 16px; border-bottom-width: 3px; }
+  .g-sheet .g-mean { font-size: 17px; }
 
   /* 결과 */
   .g-rtitle { margin: 6px 2px 0; font-size: 17px; font-weight: 800; font-family: var(--font-ja); }
@@ -108,7 +123,7 @@
 </head>
 <body>
 <div id="app"></div>
-<script src="grammar_data.js?v=25"></script>
-<script src="grammar.js?v=25"></script>
+<script src="grammar_data.js?v=26"></script>
+<script src="grammar.js?v=26"></script>
 </body>
 </html>
